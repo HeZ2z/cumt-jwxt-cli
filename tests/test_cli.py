@@ -17,6 +17,8 @@ from cumt_jwxt_cli.models import (
     ExamInfo,
     ExamScopeState,
     GradeQueryScope,
+    LaborRequirementStat,
+    LaborWarningResult,
     PeriodTime,
     PerScopeState,
     RuntimeState,
@@ -1384,6 +1386,137 @@ def test_academic_query_maps_runtime_errors_to_exit_codes(
     )
 
     exit_code = main(["academic", "query", "--config", str(config_path)])
+    captured = capsys.readouterr()
+
+    assert exit_code == int(expected_code)
+    assert str(raised) in captured.err
+
+
+# -- labor ----------------------------------------------------------------
+
+
+def test_build_parser_parses_labor_query() -> None:
+    parser = build_parser()
+
+    args = parser.parse_args(["labor", "query"])
+
+    assert args.command == "labor"
+    assert args.labor_command == "query"
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        ["labor", "query", "--year", "2025"],
+        ["labor", "query", "--semester", "12"],
+        ["labor", "query", "--save-json"],
+        ["labor", "query", "--force-email"],
+    ],
+)
+def test_labor_query_rejects_unsupported_arguments(capsys, argv: list[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(argv)
+
+    assert excinfo.value.code == 2
+    assert capsys.readouterr().err != ""
+
+
+def test_main_shows_help_for_labor_command(capsys) -> None:
+    exit_code = main(["labor"])
+
+    captured = capsys.readouterr()
+
+    assert exit_code == int(ExitCode.OK)
+    assert "用法: cumt-jwxt labor" in captured.out
+    assert captured.err == ""
+
+
+def test_main_runs_labor_query_workflow(capsys, tmp_path, monkeypatch) -> None:
+    config_path = tmp_path / "config.local.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "cumt": {"username": "student", "password": "secret"},
+                "query": {"year": "2025", "semester": "12"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    calls: list[dict[str, object]] = []
+
+    monkeypatch.setattr(cli_module, "configure_logging", lambda **kwargs: None)
+
+    def fake_query(config, *, trust_env, allow_manual_captcha):
+        calls.append(
+            {"trust_env": trust_env, "allow_manual_captcha": allow_manual_captcha}
+        )
+        return LaborWarningResult(
+            snapshot_at="2026年12月3日",
+            stats=(
+                LaborRequirementStat("劳育理论", "6", "6", "0"),
+                LaborRequirementStat("劳育实践", "26", "24", "2"),
+            ),
+            meets_requirement=False,
+        )
+
+    monkeypatch.setattr(cli_module, "query_labor_with_session_reuse", fake_query)
+
+    exit_code = main(
+        [
+            "labor",
+            "query",
+            "--config",
+            str(config_path),
+            "--no-proxy",
+            "--no-interactive",
+        ]
+    )
+    captured = capsys.readouterr()
+
+    assert exit_code == int(ExitCode.OK)
+    assert captured.err == ""
+    assert "CUMT 劳育预警（统计日期：2026年12月3日）" in captured.out
+    assert "劳育实践：要求 26 学时，已获 24，相差 2" in captured.out
+    assert "预警状态：未达到要求" in captured.out
+    assert calls == [{"trust_env": False, "allow_manual_captcha": False}]
+
+
+@pytest.mark.parametrize(
+    ("raised", "expected_code"),
+    [
+        (cli_module.AuthError("auth"), ExitCode.AUTH_ERROR),
+        (cli_module.QueryError("query"), ExitCode.QUERY_ERROR),
+        (cli_module.ParseError("parse"), ExitCode.PARSE_ERROR),
+    ],
+)
+def test_labor_query_maps_runtime_errors_to_exit_codes(
+    capsys,
+    tmp_path,
+    monkeypatch,
+    raised: Exception,
+    expected_code: ExitCode,
+) -> None:
+    config_path = tmp_path / "config.local.json"
+    config_path.write_text(
+        json.dumps(
+            {
+                "cumt": {"username": "student", "password": "secret"},
+                "query": {"year": "2025", "semester": "12"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    monkeypatch.setattr(cli_module, "configure_logging", lambda **kwargs: None)
+
+    def raise_runtime_error(config, *, trust_env, allow_manual_captcha):
+        raise raised
+
+    monkeypatch.setattr(
+        cli_module, "query_labor_with_session_reuse", raise_runtime_error
+    )
+
+    exit_code = main(["labor", "query", "--config", str(config_path)])
     captured = capsys.readouterr()
 
     assert exit_code == int(expected_code)

@@ -13,6 +13,7 @@ from cumt_jwxt_cli.app import (
     query_courses_with_session_reuse,
     query_exams_with_session_reuse,
     query_grades_with_session_reuse,
+    query_labor_with_session_reuse,
     query_plan_with_session_reuse,
     query_schedule_with_session_reuse,
 )
@@ -55,6 +56,7 @@ from cumt_jwxt_cli.grades.query_state import (
     grade_query_scope_from_config,
 )
 from cumt_jwxt_cli.grades.report import build_text_summary
+from cumt_jwxt_cli.labor.report import build_labor_text_summary
 from cumt_jwxt_cli.logging_config import configure_logging
 from cumt_jwxt_cli.plan.query_fetch import PlanFilters
 from cumt_jwxt_cli.plan.report import (
@@ -459,6 +461,27 @@ def build_parser() -> argparse.ArgumentParser:
         handler=_handle_academic_query, parser=academic_query_parser
     )
 
+    labor_parser = _add_subparser(subparsers, "labor", help="查询劳育预警。")
+    labor_parser.set_defaults(handler=_print_help, parser=labor_parser)
+    labor_subparsers = labor_parser.add_subparsers(dest="labor_command")
+
+    labor_query_parser = _add_subparser(
+        labor_subparsers,
+        "query",
+        help="查询 CUMT 教务系统劳育预警。",
+        description="查询 CUMT 教务系统劳育预警。",
+    )
+    _add_query_arguments(
+        labor_query_parser,
+        target="劳育预警",
+        include_force_email=False,
+        include_output=False,
+        include_scope=False,
+    )
+    labor_query_parser.set_defaults(
+        handler=_handle_labor_query, parser=labor_query_parser
+    )
+
     courses_parser = _add_subparser(subparsers, "courses", help="按条件查询上课情况。")
     courses_parser.set_defaults(handler=_print_help, parser=courses_parser)
     courses_subparsers = courses_parser.add_subparsers(dest="courses_command")
@@ -849,6 +872,27 @@ def _handle_academic_query(args: argparse.Namespace) -> int:
         return int(_exit_code_for(exc))
 
     print(build_academic_text_summary(result))
+    return int(ExitCode.OK)
+
+
+def _handle_labor_query(args: argparse.Namespace) -> int:
+    try:
+        config = load_app_config(args)
+        configure_logging(
+            config_path=config.config_path,
+            retention_days=config.logging.retention_days,
+            verbose=args.verbose,
+        )
+        result = query_labor_with_session_reuse(
+            config,
+            trust_env=not args.no_proxy,
+            allow_manual_captcha=not args.no_interactive,
+        )
+    except CUMTJWXTError as exc:
+        print(str(exc), file=sys.stderr)
+        return int(_exit_code_for(exc))
+
+    print(build_labor_text_summary(result))
     return int(ExitCode.OK)
 
 

@@ -19,6 +19,7 @@ cumt-jwxt schedule query
 cumt-jwxt classrooms query --date 2026-11-23
 cumt-jwxt class-schedule query --list --campus nanhu --grade 2023
 cumt-jwxt academic query
+cumt-jwxt labor query
 cumt-jwxt courses query --teacher 张三
 cumt-jwxt plan query --list --grade 2023 --college 08 --major 0810
 ```
@@ -42,6 +43,7 @@ cumt-jwxt plan query --list --grade 2023 --college 08 --major 0810
 - 按日期和时段查询空闲教室，支持校区、楼号、座位数和可借用筛选。
 - 按校区、年级、学院、专业筛选班级课表，支持 `--list` 列出候选并用 `--class` 查询具体课表或按周过滤。
 - 查询累计学业情况，包括总览 GPA、培养方案学分要求和按课程性质统计。
+- 查询劳育预警，包括劳育理论/实践的学时要求和已获学时。
 - 按课程、教师或场地查询上课情况，支持星期、节次和起始周筛选。
 - 查询专业级教学执行计划，支持按年级、学院、专业定位，列出计划或查看课程。
 - 可选保存成绩/考试 JSON、HTML 报告，以及考试 ICS 日历文件。
@@ -101,6 +103,7 @@ uv run cumt-jwxt schedule query
 uv run cumt-jwxt classrooms query --date 2026-11-23 --start 08:00 --end 09:40
 uv run cumt-jwxt class-schedule query --list --campus nanhu --grade 2023
 uv run cumt-jwxt academic query
+uv run cumt-jwxt labor query
 ```
 
 适合定时任务的非交互命令：
@@ -112,6 +115,7 @@ uv run cumt-jwxt schedule query --config ./config.local.json --no-interactive
 uv run cumt-jwxt classrooms query --date 2026-11-23 --config ./config.local.json --no-interactive
 uv run cumt-jwxt class-schedule query --list --campus nanhu --config ./config.local.json --no-interactive
 uv run cumt-jwxt academic query --config ./config.local.json --no-interactive
+uv run cumt-jwxt labor query --config ./config.local.json --no-interactive
 ```
 
 ## 最小配置示例
@@ -203,6 +207,8 @@ uv run ruff check .
 - `src/cumt_jwxt_cli/exams/`：考试安排查询、解析、报告
 - `src/cumt_jwxt_cli/schedule/`：个人课表查询、解析、报告
 - `src/cumt_jwxt_cli/class_schedule/`：班级课表查询、解析、报告
+- `src/cumt_jwxt_cli/academic/`：累计学业情况查询、解析、报告
+- `src/cumt_jwxt_cli/labor/`：劳育预警查询、解析、报告
 - `src/cumt_jwxt_cli/notify/`：邮件通知
 - `tests/`：pytest 测试
 

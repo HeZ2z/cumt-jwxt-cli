@@ -32,7 +32,7 @@
 --limit N                    默认 50；0 表示全部（上限 5000）
 ```
 
-学业情况：仅 `--config/--no-proxy/--no-interactive/--verbose`（累计数据，无学期参数）。
+学业情况、劳育预警：仅 `--config/--no-proxy/--no-interactive/--verbose`（累计数据，无学期参数）。
 
 上课情况：
 
@@ -81,6 +81,23 @@
 - 按课程性质的 GPA、加权平均分、获得学分。
 
 统计接口失败时只降级“按课程性质”部分；总览与树不受影响。
+
+## labor query
+
+查询「劳育预警查询」页面的累计学时数据，不按学期过滤。请求：
+
+```text
+GET /xssxgl/lyyjcx_cxLyyjcxIndex.html?doType=query
+```
+
+输出：
+
+- 统计日期；
+- 劳育理论：要求学时 / 已获学时 / 相差学时；
+- 劳育实践：要求学时 / 已获学时 / 相差学时；
+- 预警状态：已达到要求 / 未达到要求。
+
+该接口返回 jqGrid 的 `items` 数组，正常情况下每个学生一行；空数组表示暂无数据。只读，不写 state、不发邮件、不落盘。
 
 ## courses query
 

@@ -496,6 +496,25 @@ class AcademicSummaryResult:
 
 
 @dataclass(frozen=True)
+class LaborRequirementStat:
+    """One labor-education hour requirement category."""
+
+    name: str
+    required_hours: str | None
+    earned_hours: str | None
+    remaining_hours: str | None
+
+
+@dataclass(frozen=True)
+class LaborWarningResult:
+    """Pure business result for a completed labor warning query."""
+
+    snapshot_at: str | None
+    stats: tuple[LaborRequirementStat, ...]
+    meets_requirement: bool | None
+
+
+@dataclass(frozen=True)
 class TeachingPlanHeader:
     """One teaching execution plan header.
 

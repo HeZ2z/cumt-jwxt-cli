@@ -34,12 +34,15 @@ from cumt_jwxt_cli.errors import QueryError, SessionExpiredError
 from cumt_jwxt_cli.exams.query_fetch import is_exam_session_query_failure
 from cumt_jwxt_cli.exams.service import run_exam_query
 from cumt_jwxt_cli.grades.service import is_session_query_failure, run_grade_query
+from cumt_jwxt_cli.labor.query_fetch import is_labor_session_query_failure
+from cumt_jwxt_cli.labor.service import run_labor_query
 from cumt_jwxt_cli.models import (
     AcademicSummaryResult,
     AppConfig,
     ClassScheduleResult,
     ExamQueryResult,
     GradeQueryResult,
+    LaborWarningResult,
     QueryConfig,
     RuntimeState,
     ScheduleQueryResult,
@@ -273,6 +276,35 @@ def query_academic_with_session_reuse(
         config,
         action=action,
         is_session_failure=is_academic_session_query_failure,
+        trust_env=trust_env,
+        allow_manual_captcha=allow_manual_captcha,
+        resolve_scope=False,
+    )
+
+
+def query_labor_with_session_reuse(
+    config: AppConfig,
+    *,
+    trust_env: bool,
+    allow_manual_captcha: bool = True,
+) -> LaborWarningResult:
+    """Reuse saved session cookies and retry once after session expiry.
+
+    Labor warning is cumulative and read-only, so this never writes state.
+    """
+
+    def action(
+        config: AppConfig,
+        client: object,
+        _previous_state: RuntimeState,
+        _session_updated_at: str | None,
+    ) -> LaborWarningResult:
+        return run_labor_query(config, client)
+
+    return _with_session(
+        config,
+        action=action,
+        is_session_failure=is_labor_session_query_failure,
         trust_env=trust_env,
         allow_manual_captcha=allow_manual_captcha,
         resolve_scope=False,

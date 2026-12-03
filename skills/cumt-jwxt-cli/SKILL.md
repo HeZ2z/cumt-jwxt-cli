@@ -18,6 +18,7 @@ license: MIT
 - 查询本人成绩、考试、课表，或检测变化并邮件通知。
 - 按日期/时段查空闲教室；按课程/教师/场地查上课情况。
 - 查累计学业情况：GPA、培养方案学分、按课程性质统计。
+- 查劳育预警：劳育理论/实践学时要求、已获学时和预警状态。
 - 配置账号、SMTP、代理、验证码或查询学期。
 - 排查登录、验证码、`state.json`、报告、定时任务问题。
 - 修改本仓库代码或测试。
@@ -40,11 +41,12 @@ uv run cumt-jwxt --help
 | `cumt-jwxt schedule query` | 个人课表、变化检测、可选 ICS | 是 |
 | `cumt-jwxt classrooms query --date YYYY-MM-DD` | 空闲教室 | 否 |
 | `cumt-jwxt academic query` | 累计学业情况 | 否 |
+| `cumt-jwxt labor query` | 劳育预警（理论/实践学时） | 否 |
 | `cumt-jwxt courses query (--course ID \| --teacher NAME \| --room TEXT)` | 全校上课情况，必须带一个标识过滤 | 否 |
 | `cumt-jwxt class-schedule query (--class CODE \| --grade/--college/--major)` | 班级课表，可先 `--list` | 否 |
 | `cumt-jwxt plan query (--plan-id ID \| --grade/--college/--major)` | 专业教学执行计划，可先 `--list` | 否 |
 
-所有查询子命令共享：`--config PATH`、`--no-proxy`、`--no-interactive`、`--verbose`；`academic` 与 `plan` 不使用学期参数，其余支持 `--year/--semester`。
+所有查询子命令共享：`--config PATH`、`--no-proxy`、`--no-interactive`、`--verbose`；`academic`、`labor` 与 `plan` 不使用学期参数，其余支持 `--year/--semester`。
 
 常用示例：
 
@@ -59,6 +61,7 @@ uv run cumt-jwxt class-schedule query --class 231081001 --week 5
 uv run cumt-jwxt plan query --list --grade 2023 --college 08 --major 0810
 uv run cumt-jwxt plan query --plan-id <ID> --study-year 2023 --study-term 1
 uv run cumt-jwxt academic query
+uv run cumt-jwxt labor query
 ```
 
 完整参数与输出：`references/commands.md`。
@@ -94,7 +97,7 @@ uv run cumt-jwxt academic query
 
 - 成功摘要写 stdout，错误写 stderr。
 - 成绩/考试/课表可选保存 JSON/HTML/ICS，文件名带学期后缀（如 `grades_26fa.json`、`exam_schedule_26fa.ics`）。
-- 空闲教室、学业情况、上课情况只输出终端文本，不落盘。
+- 空闲教室、学业情况、劳育预警、上课情况只输出终端文本，不落盘。
 
 退出码：
 
