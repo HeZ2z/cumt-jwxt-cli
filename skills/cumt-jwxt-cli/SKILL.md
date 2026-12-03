@@ -30,7 +30,7 @@ uv sync
 uv run cumt-jwxt --help
 ```
 
-也可 `pip install .` 或 `pip install -e .`。命令名为 `cumt-jwxt`，Python 3.11+。
+也可 `pip install .` 或 `pip install -e .`。命令名为 `cumt-jwxt`，Python 3.11.5+。
 
 ## 命令总览
 

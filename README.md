@@ -1,6 +1,6 @@
 # CUMT-JWXT-CLI
 
-![Python](https://img.shields.io/static/v1?label=Python&message=3.11%2B&color=3776AB&logo=python&logoColor=white)
+![Python](https://img.shields.io/static/v1?label=Python&message=3.11.5%2B&color=3776AB&logo=python&logoColor=white)
 ![uv](https://img.shields.io/badge/uv-managed-6A5ACD?logo=uv&logoColor=white)
 ![pytest](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
 ![ruff](https://img.shields.io/badge/lint-ruff-D7FF64?logo=ruff&logoColor=111111)
@@ -59,7 +59,7 @@ git clone https://github.com/HeZ2z/cumt-jwxt-cli.git
 cd cumt-jwxt-cli
 ```
 
-项目支持 Python 3.11+。可以使用 `uv`，也可以使用 `pip`；推荐 `uv`。
+项目支持 Python 3.11.5+。可以使用 `uv`，也可以使用 `pip`；推荐 `uv`。
 
 ### 使用 uv（推荐）
 

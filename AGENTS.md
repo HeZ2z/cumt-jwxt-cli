@@ -49,7 +49,7 @@ uv run ruff check .
 - 新增运行时依赖使用 `uv add <package>`；新增开发依赖使用 `uv add --dev <package>`。
 - 修改依赖后必须提交 `pyproject.toml` 和 `uv.lock`。
 - 优先使用标准库；新增第三方依赖前需要确认其必要性。
-- 项目支持 Python 3.11+。
+- 项目支持 Python 3.11.5+。
 - 开发环境可以使用更新版本 Python，但代码必须保持 Python 3.11 兼容。
 - 不使用 Python 3.12+ 专属语法或标准库 API，除非先同步调整 `requires-python`、测试矩阵和文档。
 
